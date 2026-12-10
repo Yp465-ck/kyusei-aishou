@@ -131,12 +131,36 @@ footer{text-align:center;color:#82786a;font-size:12px;padding:25px 0}
 .cycle-node:focus-visible .cycle-halo{stroke:#2b5c48;stroke-width:5}.cycle-details{margin-top:12px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fffefa}
 .cycle-details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--green)}.cycle-details .year-track{margin-top:12px}.year-card:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:680px){.year-picker{width:90px;min-height:42px;font-size:15px;padding:5px}.cycle-chart{min-width:790px}}
-</style></head><body>
-<header class="topbar"><div class="top-inner"><a class="brand" href="/">九星気学ツール</a><nav class="site-nav" aria-label="九星気学ツールのメニュー"><a href="/">相性鑑定</a><a class="active" aria-current="page" href="/biorhythm/">バイオリズム</a><a href="/direction/">吉方位</a><a class="external" href="https://uranai-birthday.vercel.app/" target="_blank" rel="noopener noreferrer">総合鑑定 ↗</a></nav></div></header>
+</style><link rel="stylesheet" href="/preview.css"></head><body>
+<header class="topbar"><div class="top-inner"><a class="brand" href="/">九星気学ツール</a><nav class="site-nav" aria-label="九星気学ツールのメニュー"><a class="nav-item" href="/">九星タイプ</a><a class="nav-item" href="/aishou/">相性鑑定</a><a class="nav-item active current" href="/biorhythm/" aria-current="page">バイオリズム</a><a class="nav-item" href="/direction/">吉方位</a><a class="nav-item nav-out external" href="https://uranai-birthday.vercel.app/" target="_blank" rel="noopener noreferrer">総合鑑定 ↗</a></nav></div></header>
 <main>
-<section class="hero"><div class="eyebrow">NINE STAR KI · BIORHYTHM</div><h1>気学的バイオリズムを学ぶ</h1><p>後天定位盤と年盤を照らし合わせて、運気の9年周期を読み解きます。</p></section>
-<section class="panel input-panel"><div class="input-row"><h2 class="h2small"><span class="num">1</span> 本命星と年を選ぶ</h2><div class="input-controls"><label for="star-select" class="control-label">本命星</label><select id="star-select" class="star-picker" aria-label="本命星を選択"></select><label class="control-label" for="year-select">調べる年</label><div class="year-control"><button id="year-prev" aria-label="1年前に戻る" type="button">‹</button><select id="year-select" class="year-picker" aria-label="調べる年を直接選択"></select><button id="year-next" type="button" aria-label="1年進める">›</button></div></div></div><p class="notice">本命星を選び、年を切り替えると、九星盤と9年間の流れが連動します。</p></section>
-<section class="verdict" aria-live="polite"><div class="tag" id="year-verdict">2026年の結論</div><div class="verdict-main"><h2 id="verdict-title"></h2><div class="labels" id="verdict-tags"></div></div><p class="verdict-p" id="verdict-description"></p></section>
+<section class="hero"><h1>どんな一年になる？</h1><p>あなたの流れと、世の中の流れを見てみましょう。</p></section>
+<section class="panel input-panel"><div class="input-row"><h2 class="h2small">本命星と年を選ぶ</h2><div class="input-controls"><label for="star-select" class="control-label">本命星</label><select id="star-select" class="star-picker" aria-label="本命星を選択"></select><label class="control-label" for="year-select">調べる年</label><div class="year-control"><button id="year-prev" aria-label="1年前に戻る" type="button">‹</button><select id="year-select" class="year-picker" aria-label="調べる年を直接選択"></select><button id="year-next" type="button" aria-label="1年進める">›</button></div></div></div><div class="choice-buttons year-shortcuts" role="group" aria-label="今年と来年"><button type="button" id="this-year"></button><button type="button" id="next-year"></button></div></section>
+<section class="annual-reading" aria-labelledby="year-verdict" aria-live="polite">
+  <header class="result-header"><h2 id="year-verdict"></h2><p>立春から翌年の立春前まで</p></header>
+  <div class="annual-cards">
+    <article class="annual-card personal">
+      <p class="reading-label">あなたの流れ <span id="personal-star"></span></p>
+      <h3 id="verdict-title"></h3>
+      <p id="verdict-description"></p>
+      <p class="annual-action"><strong>どう動く？</strong><span id="personal-action"></span></p>
+    </article>
+    <article class="annual-card social">
+      <p class="reading-label">世の中の流れ <span>みんなに共通</span></p>
+      <h3 id="social-title"></h3>
+      <p id="social-theme"></p>
+      <details class="eto-detail">
+        <summary><span id="eto-label"></span>の意味を見る</summary>
+        <p>干支は、世の中の流れを読むときの手がかりです。</p>
+        <dl class="eto-parts">
+          <div><dt id="stem-label"></dt><dd id="stem-theme"></dd></div>
+          <div><dt id="branch-label"></dt><dd id="branch-theme"></dd></div>
+        </dl>
+      </details>
+    </article>
+  </div>
+</section>
+<details class="lecture-detail"><summary>年盤とバイオリズムの読み方を見る</summary>
 <div class="board-layout" id="board-layout" data-mode="annual">
 <div class="board-switch" role="tablist" aria-label="九星盤の表示方法"><button type="button" role="tab" aria-selected="true" data-view="annual">年盤</button><button type="button" role="tab" aria-selected="false" data-view="fixed">定位盤</button><button type="button" role="tab" aria-selected="false" data-view="both">比較</button></div>
 <div class="palaces">
@@ -145,8 +169,7 @@ footer{text-align:center;color:#82786a;font-size:12px;padding:25px 0}
 </div></div>
 <section class="panel lesson" aria-live="polite"><div class="lesson-top"><h2>どうしてこの年のバイオリズムになるの？</h2><span class="notice">年盤と定位盤の同じ場所を比べます</span></div>
 <div class="lesson-steps"><div class="lesson-step">年盤の本命星<strong id="lesson-star"></strong></div><div class="lesson-arrow">→</div><div class="lesson-step">その位置<strong id="lesson-direction"></strong></div><div class="lesson-arrow">→</div><div class="lesson-step final">定位盤で読む星<strong id="lesson-result"></strong></div></div><p id="lesson-text"></p></section>
-<section class="cycle-section"><h2 class="section-heading">9年間の流れ</h2><p class="cycle-lead">いま見ている年を含む9年サイクルです。グラフの年を選ぶと、年盤と解説も切り替わります。</p><div class="cycle-scroll" role="region" aria-label="9年間の運気の流れ、横スクロールできます" tabindex="0"><div id="cycle-chart" class="cycle-chart"></div></div><p class="notice">※高さは各段階の移り変わりを理解するためのイメージで、運気の強さを測定した数値ではありません。</p><details class="cycle-details"><summary>9年分をカード一覧でも確認する</summary><div class="year-track"><div class="year-row" id="year-row"></div></div></details></section>
-<section class="explain"><article class="panel"><h3><span class="ico">✦</span> この年のテーマ</h3><p id="theme-text"></p></article><article class="panel"><h3><span class="ico">✦</span> 心構え</h3><p id="mindset-text"></p></article></section>
+</details><section class="cycle-section"><h2 class="section-heading">9年間の流れ</h2><p class="cycle-lead">いま見ている年を含む9年サイクルです。グラフの年を選ぶと、年盤と解説も切り替わります。</p><div class="cycle-scroll" role="region" aria-label="9年間の運気の流れ、横スクロールできます" tabindex="0"><div id="cycle-chart" class="cycle-chart"></div></div><p class="notice">※高さは各段階の移り変わりを理解するためのイメージで、運気の強さを測定した数値ではありません。</p><details class="cycle-details"><summary>9年分をカード一覧でも確認する</summary><div class="year-track"><div class="year-row" id="year-row"></div></div></details></section>
 <div class="footnote">九星気学の年盤は原則として立春の節入りで切り替わります。ここでは選択した年の立春以降の年盤を表示しています。バイオリズムは伝統的な占術の解釈であり、行動や人生を決定するものではありません。方位の吉凶判定（吉方位・凶方位）とは別の機能です。</div>
 <footer>九星気学ツール · バイオリズム学習用</footer></main>
 <script>
@@ -160,7 +183,47 @@ const DESC=['','学びや準備を重ねて、これからのための土台を�
 const MIND=['','結果を焦らず、経験を積んで土台を固めましょう。','いろいろ試して、方向性を少しずつ整えましょう。','思いついたことを行動に移し、外の世界と関わりましょう。','高望みも大切。新しい場所や人との出会いを増やしましょう。','すべて自分で抱えず、周囲に相談して任せる視点を持ちましょう。','努力を振り返り、周りの人への感謝を忘れずに。','起こることを受け止めて、周囲の力を上手に借りましょう。','自分の希望だけでなく、求められる役割にも目を向けましょう。','これまでを整理し、次のサイクルへ向けた余白を作りましょう。'];
 const $=id=>document.getElementById(id);
 const mod9=n=>((n-1)%9+9)%9+1;
-const state={star:6,year:Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric'}).format(new Date())),mode:'annual'};
+const currentYear=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric'}).format(new Date()));
+const search=new URLSearchParams(location.search);
+const startStar=Number(search.get('star'));
+const startYear=Number(search.get('year'));
+const state={
+ star:Number.isInteger(startStar)&&startStar>=1&&startStar<=9?startStar:6,
+ year:Number.isInteger(startYear)&&startYear>=1900&&startYear<=2100?startYear:currentYear,
+ mode:'annual'
+};
+const stems=[
+ ['甲','きのえ','誠実に、筋を通す'], ['乙','きのと','先を見据えて計画する'],
+ ['丙','ひのえ','思い切って行動に移す'], ['丁','ひのと','自分から変化を選ぶ'],
+ ['戊','つちのえ','積み重ねた成果を受け取る'], ['己','つちのと','つながりや活動を広げる'],
+ ['庚','かのえ','約束を守り、信頼を積み重ねる'], ['辛','かのと','状況に合わせて調整する'],
+ ['壬','みずのえ','無理をせず、力を蓄える'], ['癸','みずのと','新しい一歩を踏み出す']
+];
+const branches=[
+ ['子','ね','新しい流れの始まり'], ['丑','うし','地道な積み上げ'],
+ ['寅','とら','勇気を出して挑戦'], ['卯','う','軽やかな飛躍'],
+ ['辰','たつ','実績や信用'], ['巳','み','再生と努力の実り'],
+ ['午','うま','人との関係と健やかさ'], ['未','ひつじ','家族や身近な人との積み重ね'],
+ ['申','さる','分析と工夫'], ['酉','とり','変化の速さ'],
+ ['戌','いぬ','仲間や義理を大切にする'], ['亥','い','情熱を持って行動する']
+];
+function renderEra(year){
+ const [stem,stemReading,quality]=stems[(year-4)%10];
+ const [branch,branchReading,activity]=branches[(year-4)%12];
+ const special={
+  '丙午':['人との関わりの中で、一歩踏み出す','気になっていた集まりに参加するなど、自分から人と会う機会をつくってみましょう。'],
+  '丁未':['身近な人との暮らしに、小さな変化を','家族や仲間と続けてきたことの中で、一つ変えられそうなことを探してみましょう。']
+ };
+ const [title,description]=special[stem+branch]||[quality,'世の中の動きでは「'+activity+'」がテーマ。近ごろの身の回りの出来事に当てはめてみましょう。'];
+ $('social-title').textContent=title;
+ $('social-theme').textContent=description;
+ $('eto-label').textContent=stem+branch+'（'+stemReading+branchReading+'）';
+ $('stem-label').textContent=stem+'（'+stemReading+'）｜その年の空気';
+ $('stem-theme').textContent=quality;
+ $('branch-label').textContent=branch+'（'+branchReading+'）｜動きやすいテーマ';
+ $('branch-theme').textContent=activity;
+}
+
 function chartYear(y){const c=mod9(11-y%9);return FIXED.map(n=>mod9(n+c-5))}
 function reading(year,star){
  const annual=chartYear(year),index=annual.indexOf(star);
@@ -174,10 +237,14 @@ function render(){
  $('year-select').value=String(state.year);
  $('year-prev').disabled=state.year<=1900;
  $('year-next').disabled=state.year>=2100;
- $('year-verdict').textContent=state.year+'年の結論';
- $('verdict-title').innerHTML=NAME[state.star]+'のあなたは <em>「'+NAME[stage]+'の年」</em>';
- $('verdict-tags').innerHTML='<span>第'+stage+'段階</span><span>'+data.dir+'</span><span>'+TITLE[stage]+'</span>';
+ $('year-verdict').textContent=state.year+'年はどんな年？';
+ $('personal-star').textContent=NAME[state.star];
+ $('verdict-title').textContent=TITLE[stage]+'の年';
  $('verdict-description').textContent=DESC[stage];
+ $('personal-action').textContent=MIND[stage];
+ $('this-year').setAttribute('aria-pressed', String(state.year===currentYear));
+ $('next-year').setAttribute('aria-pressed', String(state.year===currentYear+1));
+ renderEra(state.year);
  $('annual-title').textContent=state.year+'年 年盤';
  $('annual-grid').innerHTML=makeGrid(data.annual,data.index,'highlight');
  $('fixed-grid').innerHTML=makeGrid(FIXED,data.index,'comparison');
@@ -186,8 +253,6 @@ function render(){
  $('lesson-direction').textContent=data.dir;
  $('lesson-result').textContent=NAME[stage];
  $('lesson-text').textContent=state.year+'年の年盤で'+NAME[state.star]+'は「'+data.dir+'」にあります。同じ「'+data.dir+'」の宮は後天定位盤で'+NAME[stage]+'の位置なので、この年は第'+stage+'段階のバイオリズムとして読みます。';
- $('theme-text').textContent=DESC[stage];
- $('mindset-text').textContent=MIND[stage];
  const cycleStart=state.year-stage+1;
  renderCycle(cycleStart);
  $('year-row').innerHTML=Array.from({length:9},(_,i)=>{const y=cycleStart+i,s=reading(y,state.star).stage,current=y===state.year;return '<button type="button" class="year-card'+(current?' current':'')+'" data-year="'+y+'" '+(y<1900||y>2100?'disabled ':'')+'aria-label="'+y+'年 '+NAME[s]+' 第'+s+'段階"'+(current?' aria-current="true"':'')+'><span class="y">'+y+'年</span><strong>'+SHORT[s]+'</strong><small>'+TITLE[s]+'</small></button>'}).join('');
@@ -222,6 +287,10 @@ function init(){
  const yearSelect=$('year-select');
  for(let y=1900;y<=2100;y++){const op=document.createElement('option');op.value=y;op.textContent=y+'年';yearSelect.append(op)}
  yearSelect.addEventListener('change',()=>selectYear(Number(yearSelect.value)));
+ $('this-year').textContent='今年（'+currentYear+'年）';
+ $('next-year').textContent='来年（'+(currentYear+1)+'年）';
+ $('this-year').addEventListener('click',()=>selectYear(currentYear));
+ $('next-year').addEventListener('click',()=>selectYear(currentYear+1));
  $('year-prev').addEventListener('click',()=>selectYear(state.year-1));
  $('year-next').addEventListener('click',()=>selectYear(state.year+1));
  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.view)));

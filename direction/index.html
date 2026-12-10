@@ -27,27 +27,42 @@
 .summary-item strong{font-size:14px}.summary-item span{text-align:right;font-size:14px;font-weight:700}
 .summary-item.best{border-left:5px solid #37896e}.summary-item.ok{border-left:5px solid #88b69a}.summary-item.bad{border-left:5px solid #bc6a63}
 @media(max-width:720px){.birth-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.metric-card{flex-direction:column;align-items:flex-start;padding:10px 9px}.metric-card span{font-size:10px}.metric-card strong{font-size:23px}.plate .dir{min-height:126px;padding:8px 2px}.plate .dir .status{font-size:11px}.reason-tag{font-size:9px;padding:2px 3px}.direction-name{font-size:11px}.plate .star-name{font-size:clamp(12px,3.7vw,18px)}.summary-item{align-items:flex-start;flex-direction:column;gap:4px}.summary-item span{text-align:left}}
-</style></head><body>
-<header class="topbar"><div class="top-inner"><a class="brand" href="/">九星気学ツール</a><nav class="site-nav" aria-label="メニュー"><a href="/">相性鑑定</a><a href="/biorhythm/">バイオリズム</a><a href="/direction/" class="current" aria-current="page">吉方位</a><a href="https://uranai-birthday.vercel.app/" target="_blank" rel="noopener noreferrer">総合鑑定 ↗</a></nav></div></header>
+</style><link rel="stylesheet" href="/preview.css"></head><body>
+<header class="topbar"><div class="top-inner"><a class="brand" href="/">九星気学ツール</a><nav class="site-nav" aria-label="メニュー"><a class="nav-item" href="/">九星タイプ</a><a class="nav-item" href="/aishou/">相性鑑定</a><a class="nav-item" href="/biorhythm/">バイオリズム</a><a class="nav-item active current" href="/direction/" aria-current="page">吉方位</a><a class="nav-item nav-out external" href="https://uranai-birthday.vercel.app/" target="_blank" rel="noopener noreferrer">総合鑑定 ↗</a></nav></div></header>
 <main class="page">
-<section class="hero"><div class="eyebrow">NINE STAR KI · DIRECTION</div><h1>吉方位を、読み解く。</h1><p>年盤と本命星・月命星から、方位を学びながら確認できます。</p><div class="rule"></div></section>
-<section class="card"><h2 class="section-title">1. 調べたい人と年を入力</h2><div class="columns"><div>
+<section class="hero"><h1>どちらへ行くといい？</h1><p>生年月日から、あなたの吉方位を調べます。</p></section>
+<section class="card"><h2 class="section-title">生年月日と調べる年</h2><div class="columns"><div>
 <label class="field"><span>生年月日（必須）</span><input type="date" id="birth" min="1900-01-01" max="2100-12-31" required></label>
 <div class="two"><label class="field"><span>出生時刻（任意）</span><input type="time" id="birthtime"></label><label class="field"><span>調べる年</span><select id="year"></select></label></div>
 <label class="field" style="max-width:260px"><span>出生時刻が分からない場合</span><select id="timeMode"><option value="unknown">12:00で仮計算</option><option value="known">出生時刻を入力する</option></select></label>
-<div class="err" id="error" role="alert"></div><button class="primary" id="calculate">年盤で吉方位を確認する →</button>
+<div class="err" id="error" role="alert"></div><button class="primary" id="calculate">吉方位を調べる</button>
 </div><aside><p class="muted" style="font-size:13px;margin-top:0">このページは講義資料の年盤を用いた学習用です。結果に出てくる「吉」は、五黄殺・暗剣殺・歳破・本命殺・月命殺を除外して残った方角を指します。</p><div class="notice">年盤だけの判定です。月盤・日盤、現住所からの実際の目的地方角、移動距離などは含まれません。実際の旅行・引っ越しでは別途確認してください。</div></aside></div></section>
-<section class="results" id="results" hidden aria-live="polite">
-<div class="banner"><div><small id="period"></small><div><strong id="headline"></strong></div><div id="subline" style="font-size:13px;margin-top:7px"></div></div></div>
+<section class="results" id="results" hidden>
+<header class="result-header">
+  <h2 id="headline" tabindex="-1"></h2>
+  <p id="period"></p>
+</header>
+<div id="quick-directions" class="quick-directions"></div>
+<p id="birth-cautions" class="birth-cautions" hidden></p>
+<section class="purpose-panel" aria-labelledby="purpose-title">
+  <h3 id="purpose-title">目的から行き先を選ぶ</h3>
+  <p>今年の吉方位から、目的に合う方角を探せます。</p>
+  <div id="purpose-buttons" class="choice-buttons" role="group" aria-label="お出かけの目的"></div>
+  <div id="purpose-result" class="purpose-result" aria-live="polite" aria-atomic="true"></div>
+</section>
+<div class="follow-link"><a id="go-bio" href="/biorhythm/">同じ本命星・年でバイオリズムを見る →</a></div>
+<details class="lecture-detail">
+<summary>年盤と判定の理由を見る</summary>
 <section class="birth-summary" aria-label="鑑定に使用した命式と対象年"><div><span>本命星</span><strong id="birth-n"></strong></div><div><span>月命星</span><strong id="birth-m"></strong></div><div><span>対象年</span><strong id="target-year"></strong></div><div><span>対象の年盤</span><strong id="center-star"></strong></div></section>
-<div class="metrics" id="metrics" aria-label="吉方位の件数"></div>
-<h2 class="subheading">2. 年盤で方角を確認</h2><p class="plate-note">講義資料の気学盤に合わせて「南が上・北が下・東が左・西が右」の配置です。方角は居住地から見た方向を意味します。</p>
+
+<h2 class="subheading">年盤で方角を確認</h2><p class="plate-note">講義資料の気学盤に合わせて「南が上・北が下・東が左・西が右」の配置です。方角は居住地から見た方向を意味します。</p>
 <div class="card"><div class="plate" id="plate" aria-label="九星気学の年盤"></div><div class="legend"><span class="pill">◎ 最大吉方位</span><span class="pill">○ 吉方位</span><span class="pill avoid">× 凶方位</span><span class="pill neutral">中央（方位なし）</span></div><div class="muted" id="starline" style="text-align:center;margin-top:15px"></div></div>
-<h2 class="subheading">3. 方位結果のまとめ</h2><div class="direction-summary" id="direction-summary"></div><h2 class="subheading">4. 各方位の判定理由</h2><div class="reasons" id="reasons"></div>
-<h2 class="subheading">5. 5ステップで確認</h2><div class="steps"><div class="step"><b>STEP 1</b>対象年の中宮星を確認</div><div class="step"><b>STEP 2</b>本命星と月命星を確認</div><div class="step"><b>STEP 3</b>共通の凶方位を除外</div><div class="step"><b>STEP 4</b>個人の凶方位を除外</div><div class="step"><b>STEP 5</b>残った中から最大吉方位を選ぶ</div></div>
-<div class="danger-note" style="margin-top:20px">方位は人生の判断を縛るものではなく、行き先を選ぶときの参考情報です。避けられない移動を必要以上に心配する必要はありません。また、年盤と月盤の両方が関係する日程を年盤だけで確定することはできません。</div></section>
+<h2 class="subheading">各方位の判定理由</h2><div class="reasons" id="reasons"></div>
+<h2 class="subheading">5ステップで確認</h2><div class="steps"><div class="step"><b>STEP 1</b>対象年の中宮星を確認</div><div class="step"><b>STEP 2</b>本命星と月命星を確認</div><div class="step"><b>STEP 3</b>共通の凶方位を除外</div><div class="step"><b>STEP 4</b>個人の凶方位を除外</div><div class="step"><b>STEP 5</b>残った中から最大吉方位を選ぶ</div></div>
+</details><div class="danger-note" style="margin-top:20px">方位は人生の判断を縛るものではなく、行き先を選ぶときの参考情報です。避けられない移動を必要以上に心配する必要はありません。また、年盤と月盤の両方が関係する日程を年盤だけで確定することはできません。</div></section>
 <div class="footer">九星気学ツール · 吉方位（年盤）</div></main>
 <script src="/terms.js"></script>
+<script src="/birth-chart.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),mod=(n,m)=>((n%m)+m)%m;
@@ -62,13 +77,58 @@ function starOn(center,base){return mod(base+center-5-1,9)+1}
 function annualCenter(y){return mod(2022-y+4,9)+1} // 2022年は五黄中宮
 function favorable(s,t){const delta=mod(element[t]-element[s],5);return [0,1,4].includes(delta)}
 function maximumStars(n,m){return [1,2,3,4,5,6,7,8,9].filter(t=>t!==5&&t!==n&&t!==m&&favorable(n,t)&&favorable(m,t))}
-function getPerson(date,time){const key=date+'T'+time;const b=terms.filter(x=>x<=key).at(-1);if(!b)throw Error('対応外の生年月日です。');const ym=Number(b.slice(5,7)),by=Number(b.slice(0,4))-(ym===1?1:0);const n=mod(1-by,9)+1;const monthBase=({1:8,2:2,0:5})[n%3];const m=mod(monthBase-1-mod(ym-2,12),9)+1;return {n,m,b,by,ym}}
-function checkBirth(date,t,mode){if(!date)throw Error('生年月日を入力してください。');if(mode==='known'&&!t)throw Error('出生時刻を入力してください。');const time=mode==='known'?t:'12:00';const b=getPerson(date,time);return { ...b,approx:mode==='unknown',border:terms.some(x=>x.slice(0,10)===date)}}
+
+const directionArrows = {'北':'↑','北東':'↗','東':'→','南東':'↘','南':'↓','南西':'↙','西':'←','北西':'↖'};
+const directionsForPurpose = {
+  'all': {label:'すべて', notes:{}},
+  'connection': {label:'ご縁を広げる', notes:{'南東':'信頼を育てたい人との食事や集まりに。','西':'興味のある交流会や趣味の集まりに。','北':'新しい場所で出会いのきっかけをつくるときに。'}},
+  'work': {label:'仕事を広げる', notes:{'東':'新しい企画の下調べや見学に。','北西':'事業の相談や経験者から学ぶ機会に。'}},
+  'family': {label:'家族と過ごす', notes:{'南西':'家族とゆっくり過ごせる場所へ。'}},
+  'start': {label:'新しく始める', notes:{'北':'初めての場所や新しい活動へ。','北東':'環境を変えたいときの見学や下見に。'}},
+  'learning': {label:'資格・昇進', notes:{'南':'資格の講座や、学びを深められる場所へ。'}}
+};
+function directionName(direction) {
+  return '<span class="direction-chip"><span aria-hidden="true">'+directionArrows[direction.d]+'</span>'+direction.d+'</span>';
+}
+function renderQuickDirections(best, other, bad) {
+  const groups = [
+    {className:'top-pick', icon:'◎', heading:'いちばんおすすめ', label:'最大吉方位', items:best, empty:'該当する方角なし'},
+    {className:'additional-pick', icon:'○', heading:'こちらも候補', label:'その他の吉方位', items:other, empty:'該当する方角なし'},
+    {className:'avoid-pick', icon:'×', heading:'避けたい方角', label:'凶方位', items:bad, empty:'該当する方角なし'}
+  ];
+  $('quick-directions').innerHTML = groups.map(group =>
+    '<article class="direction-group '+group.className+'"><div class="direction-group-title">'+
+    '<h3><span aria-hidden="true">'+group.icon+'</span> '+group.heading+'</h3><span>'+group.label+'</span></div>'+
+    '<div class="direction-chips">'+(group.items.length ? group.items.map(directionName).join('') : '<p>'+group.empty+'</p>')+'</div></article>'
+  ).join('');
+}
+function renderPurpose(key, good) {
+  const purpose = directionsForPurpose[key];
+  const matches = key === 'all' ? good : good.filter(direction => Object.hasOwn(purpose.notes, direction.d));
+  for (const button of $('purpose-buttons').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.purpose === key));
+  }
+  const title = key === 'all' ? '行き先の候補' : purpose.label+'なら';
+  const empty = good.length
+    ? 'この目的に合う吉方位は、この年にはありません。「すべて」で、ほかの吉方位を確認できます。'
+    : 'この年は吉方位に該当する方角がありません。';
+  $('purpose-result').innerHTML =
+    '<h4>'+title+'</h4>'+
+    (matches.length ? '<ul class="purpose-list">'+matches.map(direction =>
+      '<li>'+directionName(direction)+'<span class="purpose-caption"><strong>'+
+      (direction.status === 'best' ? '最大吉方位' : '吉方位')+
+      '</strong>'+(purpose.notes[direction.d] || '')+'</span></li>'
+    ).join('')+'</ul>' : '<p>'+empty+'</p>');
+}
+$('purpose-buttons').innerHTML = Object.entries(directionsForPurpose).map(([key,purpose]) =>
+  '<button type="button" data-purpose="'+key+'" aria-pressed="false">'+purpose.label+'</button>'
+).join('');
+
 function render(){
  $('error').textContent='';$('results').hidden=true;
  try{
   const date=$('birth').value, t=$('birthtime').value, mode=$('timeMode').value, y=Number($('year').value);
-  const p=checkBirth(date,t,mode);if(!Number.isInteger(y)||y<1900||y>2100)throw Error('調べる年を選んでください。');
+  const p=readBirthChart(date,t,mode);if(!Number.isInteger(y)||y<1900||y>2100)throw Error('調べる年を選んでください。');
   const feb=terms.find(x=>x.startsWith(String(y)+'-02-'));const next=terms.find(x=>x.startsWith(String(y+1)+'-02-'));
   const cent=annualCenter(y),n=p.n,m=p.m,max=maximumStars(n,m),seih=opposites[zodiacDir[mod(y-4,12)]];
   const starDirs={};locs.forEach(l=>{starDirs[starOn(cent,l.num)]=l.d});
@@ -84,19 +144,23 @@ function render(){
     const status=l.d==='中央'?'center':reasons.length?'bad':max.includes(s)?'best':'ok';
     return {...l,s,reasons,status};
   });
-  const good=all.filter(l=>l.status==='ok'||l.status==='best'),best=all.filter(l=>l.status==='best');
+  const best=all.filter(l=>l.status==='best');
   $('period').textContent=y+'年の年盤（'+zodiac[mod(y-4,12)]+'年）';
-  $('headline').textContent=best.length?'最大吉方位：'+best.map(l=>l.d).join('・'):'最大吉方位の該当なし';
-  $('subline').textContent='本命星・月命星の両方をもとに、年盤で判定しています。';
+  $('headline').textContent=y+'年 あなたの吉方位';
   $('birth-n').textContent=starNames[n];
   $('birth-m').textContent=starNames[m];
   $('target-year').textContent=y+'年';
   $('center-star').textContent=starNames[cent];
   const other=all.filter(l=>l.status==='ok'),bad=all.filter(l=>l.status==='bad');
-  const statuses=[{title:'◎ 最大吉方位',count:best.length,style:'best'},{title:'○ その他の吉方位',count:other.length,style:'ok'},{title:'× 凶方位',count:bad.length,style:'bad'}];
-  $('metrics').innerHTML=statuses.map(x=>'<div class="metric-card '+x.style+'"><span>'+x.title+'</span><strong>'+x.count+'<small>方向</small></strong></div>').join('');
-  const summary=[{label:'◎ 最大吉方位',items:best,style:'best'},{label:'○ その他の吉方位',items:other,style:'ok'},{label:'× 凶方位',items:bad,style:'bad'}];
-  $('direction-summary').innerHTML=summary.map(group=>'<div class="summary-item '+group.style+'"><strong>'+group.label+'</strong><span>'+(group.items.length?group.items.map(l=>l.d).join('・'):'該当なし')+'</span></div>').join('');
+  renderQuickDirections(best, other, bad);
+  const purposeDirections = [...best, ...other];
+  $('purpose-buttons').onclick = event => {
+    const button = event.target.closest('button[data-purpose]');
+    if (button) renderPurpose(button.dataset.purpose, purposeDirections);
+  };
+  for (const button of $('purpose-buttons').querySelectorAll('button')) button.setAttribute('aria-pressed', 'false');
+  $('purpose-result').innerHTML = '<p>気になる目的を選んでください。</p>';
+  $('go-bio').href = '/biorhythm/?star='+n+'&year='+y;
   $('starline').textContent='最大吉方の星：'+(max.length?max.map(k=>starNames[k]).join('・'):'該当なし')+'（本命・月命の双方にとって相生・比和）';
   $('plate').innerHTML=all.map(l=>{
     const title=l.status==='best'?'◎ 最大吉':l.status==='ok'?'○ 吉方位':l.status==='center'?'中央':'× 凶方位';
@@ -109,13 +173,16 @@ function render(){
   if(p.n===p.m)cautions.push('本命星と月命星が同じ命式です。講座の読替表の運用については要確認のため、生の本命・月命で仮表示しています。');
   if(!feb||!next)cautions.push('この年の立春の正確な時刻は表示対象外です。年盤は立春を境に切り替わります。');
   else $('period').textContent+='｜'+feb.replace('T',' ')+' ～ '+next.replace('T',' ')+'（日本時間）';
-  if(cautions.length)$('starline').textContent+='　※'+cautions.join(' ');
+  $('birth-cautions').textContent=cautions.join(' ');
+  $('birth-cautions').hidden=!cautions.length;
   $('results').hidden=false;
-  $('results').scrollIntoView({behavior:'smooth',block:'start'});
+  $('headline').focus({preventScroll:true});
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+  $('results').scrollIntoView({behavior,block:'start'});
  }catch(e){$('error').textContent=e.message||'計算できませんでした。'}
 }
 for(let y=1900;y<=2099;y++){const opt=document.createElement('option');opt.value=y;opt.textContent=y+'年';$('year').append(opt)}
-$('year').value='2026';$('calculate').addEventListener('click',render);
+$('year').value=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric'}).format(new Date());$('calculate').addEventListener('click',render);
 $('timeMode').addEventListener('change',()=>{$('birthtime').disabled=$('timeMode').value==='unknown';$('error').textContent=''});
 $('birthtime').disabled=true;
 </script></body></html>
