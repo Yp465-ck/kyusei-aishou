@@ -28,11 +28,18 @@
 .summary-item.best{border-left:5px solid #37896e}.summary-item.ok{border-left:5px solid #88b69a}.summary-item.bad{border-left:5px solid #bc6a63}
 @media(max-width:720px){.birth-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.metric-card{flex-direction:column;align-items:flex-start;padding:10px 9px}.metric-card span{font-size:10px}.metric-card strong{font-size:23px}.plate .dir{min-height:126px;padding:8px 2px}.plate .dir .status{font-size:11px}.reason-tag{font-size:9px;padding:2px 3px}.direction-name{font-size:11px}.plate .star-name{font-size:clamp(12px,3.7vw,18px)}.summary-item{align-items:flex-start;flex-direction:column;gap:4px}.summary-item span{text-align:left}}
 </style><link rel="stylesheet" href="/preview.css"></head><body>
-<header class="topbar"><div class="top-inner"><a class="brand" href="/">九星気学ツール</a><nav class="site-nav" aria-label="メニュー"><a class="nav-item" href="/">九星タイプ</a><a class="nav-item" href="/aishou/">相性鑑定</a><a class="nav-item" href="/biorhythm/">バイオリズム</a><a class="nav-item active current" href="/direction/" aria-current="page">吉方位</a><a class="nav-item nav-out external" href="https://uranai-birthday.vercel.app/" target="_blank" rel="noopener noreferrer">総合鑑定 ↗</a></nav></div></header>
+<header class="topbar"><div class="top-inner"><a class="brand" href="/">九星気学ツール</a><nav class="site-nav" aria-label="メニュー"><a class="nav-item" href="/">九星タイプ</a><a class="nav-item" href="/aishou/">相性鑑定</a><a class="nav-item" href="/biorhythm/">バイオリズム</a><a class="nav-item active current" href="/direction/" aria-current="page">吉方位</a><a class="nav-item nav-quiz" href="https://kyusei-review-quiz.vercel.app/" target="_blank" rel="noopener noreferrer">復習クイズ</a><a class="nav-item nav-out external" href="https://uranai-birthday.vercel.app/" target="_blank" rel="noopener noreferrer">総合鑑定 ↗</a></nav></div></header>
 <main class="page">
 <section class="hero"><h1>どちらへ行くといい？</h1><p>生年月日から、あなたの吉方位を調べます。</p></section>
 <section class="card"><h2 class="section-title">生年月日と調べる年</h2><div class="columns"><div>
-<label class="field"><span>生年月日（必須）</span><input type="date" id="birth" min="1900-01-01" max="2100-12-31" required></label>
+<fieldset class="birth-date-fields" id="birth-date">
+  <legend>生年月日 <small>必須</small></legend>
+  <div class="birth-date-row">
+    <button type="button" data-part="year" aria-haspopup="dialog" aria-controls="birth-year-dialog" aria-label="生まれ年">年を選択</button>
+    <select data-part="month" aria-label="生まれ月" required><option value="">月</option></select>
+    <select data-part="day" aria-label="生まれ日" required><option value="">日</option></select>
+  </div>
+</fieldset>
 <div class="two"><label class="field"><span>出生時刻（任意）</span><input type="time" id="birthtime"></label><label class="field"><span>調べる年</span><select id="year"></select></label></div>
 <label class="field" style="max-width:260px"><span>出生時刻が分からない場合</span><select id="timeMode"><option value="unknown">12:00で仮計算</option><option value="known">出生時刻を入力する</option></select></label>
 <div class="err" id="error" role="alert"></div><button class="primary" id="calculate">吉方位を調べる</button>
@@ -63,6 +70,7 @@
 <div class="footer">九星気学ツール · 吉方位（年盤）</div></main>
 <script src="/terms.js"></script>
 <script src="/birth-chart.js"></script>
+<script src="/birth-date.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),mod=(n,m)=>((n%m)+m)%m;
@@ -124,10 +132,11 @@ $('purpose-buttons').innerHTML = Object.entries(directionsForPurpose).map(([key,
   '<button type="button" data-purpose="'+key+'" aria-pressed="false">'+purpose.label+'</button>'
 ).join('');
 
+const directionBirthDate = setupBirthDate($('birth-date'));
 function render(){
  $('error').textContent='';$('results').hidden=true;
  try{
-  const date=$('birth').value, t=$('birthtime').value, mode=$('timeMode').value, y=Number($('year').value);
+  const date=directionBirthDate.value(), t=$('birthtime').value, mode=$('timeMode').value, y=Number($('year').value);
   const p=readBirthChart(date,t,mode);if(!Number.isInteger(y)||y<1900||y>2100)throw Error('調べる年を選んでください。');
   const feb=terms.find(x=>x.startsWith(String(y)+'-02-'));const next=terms.find(x=>x.startsWith(String(y+1)+'-02-'));
   const cent=annualCenter(y),n=p.n,m=p.m,max=maximumStars(n,m),seih=opposites[zodiacDir[mod(y-4,12)]];

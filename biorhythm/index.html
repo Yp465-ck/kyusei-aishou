@@ -132,7 +132,7 @@ footer{text-align:center;color:#82786a;font-size:12px;padding:25px 0}
 .cycle-details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--green)}.cycle-details .year-track{margin-top:12px}.year-card:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:680px){.year-picker{width:90px;min-height:42px;font-size:15px;padding:5px}.cycle-chart{min-width:790px}}
 </style><link rel="stylesheet" href="/preview.css"></head><body>
-<header class="topbar"><div class="top-inner"><a class="brand" href="/">九星気学ツール</a><nav class="site-nav" aria-label="九星気学ツールのメニュー"><a class="nav-item" href="/">九星タイプ</a><a class="nav-item" href="/aishou/">相性鑑定</a><a class="nav-item active current" href="/biorhythm/" aria-current="page">バイオリズム</a><a class="nav-item" href="/direction/">吉方位</a><a class="nav-item nav-out external" href="https://uranai-birthday.vercel.app/" target="_blank" rel="noopener noreferrer">総合鑑定 ↗</a></nav></div></header>
+<header class="topbar"><div class="top-inner"><a class="brand" href="/">九星気学ツール</a><nav class="site-nav" aria-label="九星気学ツールのメニュー"><a class="nav-item" href="/">九星タイプ</a><a class="nav-item" href="/aishou/">相性鑑定</a><a class="nav-item active current" href="/biorhythm/" aria-current="page">バイオリズム</a><a class="nav-item" href="/direction/">吉方位</a><a class="nav-item nav-quiz" href="https://kyusei-review-quiz.vercel.app/" target="_blank" rel="noopener noreferrer">復習クイズ</a><a class="nav-item nav-out external" href="https://uranai-birthday.vercel.app/" target="_blank" rel="noopener noreferrer">総合鑑定 ↗</a></nav></div></header>
 <main>
 <section class="hero"><h1>どんな一年になる？</h1><p>あなたの流れと、世の中の流れを見てみましょう。</p></section>
 <section class="panel input-panel"><div class="input-row"><h2 class="h2small">本命星と年を選ぶ</h2><div class="input-controls"><label for="star-select" class="control-label">本命星</label><select id="star-select" class="star-picker" aria-label="本命星を選択"></select><label class="control-label" for="year-select">調べる年</label><div class="year-control"><button id="year-prev" aria-label="1年前に戻る" type="button">‹</button><select id="year-select" class="year-picker" aria-label="調べる年を直接選択"></select><button id="year-next" type="button" aria-label="1年進める">›</button></div></div></div><div class="choice-buttons year-shortcuts" role="group" aria-label="今年と来年"><button type="button" id="this-year"></button><button type="button" id="next-year"></button></div></section>
@@ -140,12 +140,15 @@ footer{text-align:center;color:#82786a;font-size:12px;padding:25px 0}
   <header class="result-header"><h2 id="year-verdict"></h2><p>立春から翌年の立春前まで</p></header>
   <div class="annual-cards">
     <article class="annual-card personal">
+      <span class="reading-art reading-art-personal" aria-hidden="true"><i></i><b></b></span>
       <p class="reading-label">あなたの流れ <span id="personal-star"></span></p>
       <h3 id="verdict-title"></h3>
       <p id="verdict-description"></p>
+      <div class="stage-indicator"><strong id="stage-label"></strong><div class="stage-track" aria-hidden="true"></div></div>
       <p class="annual-action"><strong>どう動く？</strong><span id="personal-action"></span></p>
     </article>
     <article class="annual-card social">
+      <span class="reading-art reading-art-social" aria-hidden="true"><i></i><b></b></span>
       <p class="reading-label">世の中の流れ <span>みんなに共通</span></p>
       <h3 id="social-title"></h3>
       <p id="social-theme"></p>
@@ -241,6 +244,10 @@ function render(){
  $('personal-star').textContent=NAME[state.star];
  $('verdict-title').textContent=TITLE[stage]+'の年';
  $('verdict-description').textContent=DESC[stage];
+ $('stage-label').textContent='9年周期の第'+stage+'段階';
+ document.querySelector('.stage-track').innerHTML=Array.from({length:9},(_,i)=>
+   '<span'+(i===stage-1?' class="selected"':'')+'></span>'
+ ).join('');
  $('personal-action').textContent=MIND[stage];
  $('this-year').setAttribute('aria-pressed', String(state.year===currentYear));
  $('next-year').setAttribute('aria-pressed', String(state.year===currentYear+1));

@@ -191,9 +191,10 @@ function renderProfile() {
   renderDraft();
 }
 
+const typeBirthDate = setupBirthDate($('birth-date'));
 $('birth-form').addEventListener('submit', event => {
   event.preventDefault();
-  const date = $('birth-date').value;
+  const date = typeBirthDate.value();
   const time = $('birth-time').value;
   const error = $('birth-error');
   let nextChart;
@@ -228,18 +229,12 @@ $('birth-form').addEventListener('submit', event => {
   const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
   $('result').scrollIntoView({behavior, block:'start'});
 });
-$('example').addEventListener('click', () => {
-  resetSexField();
-  $('birth-date').value = '1985-03-15';
-  $('birth-time').value = '';
-  $('birth-form').requestSubmit();
-});
 function resetSexField() {
   $('five-five-field').hidden = true;
   $('five-five-choice').required = false;
   $('five-five-choice').value = '';
 }
-$('birth-date').addEventListener('input', resetSexField);
+$('birth-date').addEventListener('birth-date-change', resetSexField);
 $('birth-time').addEventListener('input', resetSexField);
 $('five-five-choice').addEventListener('change', event => {
   if (event.target.value) $('birth-form').requestSubmit();

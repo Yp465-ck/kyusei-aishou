@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/type/type.css">
   <script defer src="/terms.js"></script>
   <script defer src="/birth-chart.js"></script>
+  <script defer src="/birth-date.js"></script>
   <script defer src="/type/pair-readings.js"></script>
   <script defer src="/type/type.js"></script>
 </head>
@@ -16,7 +17,7 @@
   <header class="topbar">
     <div class="top-inner">
       <a class="brand" href="/">九星気学ツール</a>
-      <nav class="site-nav" aria-label="メニュー"><a class="nav-item active current" href="/" aria-current="page">九星タイプ</a><a class="nav-item" href="/aishou/">相性鑑定</a><a class="nav-item" href="/biorhythm/">バイオリズム</a><a class="nav-item" href="/direction/">吉方位</a><a class="nav-item nav-out external" href="https://uranai-birthday.vercel.app/" target="_blank" rel="noopener noreferrer">総合鑑定 ↗</a></nav>
+      <nav class="site-nav" aria-label="メニュー"><a class="nav-item active current" href="/" aria-current="page">九星タイプ</a><a class="nav-item" href="/aishou/">相性鑑定</a><a class="nav-item" href="/biorhythm/">バイオリズム</a><a class="nav-item" href="/direction/">吉方位</a><a class="nav-item nav-quiz" href="https://kyusei-review-quiz.vercel.app/" target="_blank" rel="noopener noreferrer">復習クイズ</a><a class="nav-item nav-out external" href="https://uranai-birthday.vercel.app/" target="_blank" rel="noopener noreferrer">総合鑑定 ↗</a></nav>
     </div>
     
   </header>
@@ -30,9 +31,14 @@
     </section>
     <form id="birth-form" class="panel">
       <div class="input-fields">
-        <label for="birth-date">生年月日 <small>必須</small>
-          <input id="birth-date" type="date" min="1900-01-01" max="2100-12-31" required>
-        </label>
+        <fieldset class="birth-date-fields" id="birth-date">
+          <legend>生年月日 <small>必須</small></legend>
+          <div class="birth-date-row">
+            <button type="button" data-part="year" aria-haspopup="dialog" aria-controls="birth-year-dialog" aria-label="生まれ年">年を選択</button>
+            <select data-part="month" aria-label="生まれ月" required><option value="">月</option></select>
+            <select data-part="day" aria-label="生まれ日" required><option value="">日</option></select>
+          </div>
+        </fieldset>
         <label for="birth-time">出生時刻 <small>任意・日本時間</small>
           <input id="birth-time" type="time" aria-describedby="birth-hint">
         </label>
@@ -49,7 +55,6 @@
       </div>
       <div class="form-actions">
         <button type="submit" class="primary">九星タイプを調べる</button>
-        <button type="button" class="secondary" id="example">入力例で試す</button>
       </div>
       <p id="birth-error" role="alert" hidden></p>
     </form>

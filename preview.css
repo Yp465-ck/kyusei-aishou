@@ -118,3 +118,60 @@
   .direction-chips { margin-top: 5px }
   .choice-buttons button { flex: 1 1 calc(50% - 7px) }
 }
+
+.birth-date-fields { min-width:0; border:0; padding:0; margin:0 0 9px; }
+.birth-date-fields legend { font-size:16px; font-weight:700; padding:0; margin-bottom:4px; }
+.birth-date-fields legend small { margin-left:5px; font-size:12px; font-weight:600; }
+.birth-date-row { display:grid; grid-template-columns:minmax(0,1.55fr) repeat(2,minmax(0,1fr)); gap:7px; max-width:400px; }
+.birth-date-row button,.birth-date-row select {
+  width:100%; min-width:0; min-height:48px; margin:0; border:1px solid #84958a; border-radius:8px;
+  background:#fff; color:#213d34; padding:6px 7px; font:700 16px/1.3 system-ui,sans-serif;
+}
+.birth-date-row button::after { content:'▾'; font-size:.8em; margin-left:.3em; }
+.birth-year-dialog {
+  width:min(440px, calc(100% - 26px)); max-height:74dvh; overflow:hidden; padding:0;
+  border:1px solid #a6b9ad; border-radius:16px; color:#213d34; background:#fffefa;
+}
+.birth-year-dialog::backdrop { background:#15241fc2; }
+.birth-year-heading { display:flex; align-items:center; justify-content:space-between; padding:10px 15px; border-bottom:1px solid #ddd8c9; }
+.birth-year-heading h2 { font:750 21px/1.3 system-ui,sans-serif; margin:0; }
+.birth-year-close,.birth-year-options button { font:700 16px/1.4 system-ui,sans-serif; min-height:45px; border-radius:8px; cursor:pointer; }
+.birth-year-close { padding:6px 12px; border:1px solid #98aa9c; background:#fff; color:#213d34; }
+.birth-year-options { max-height:calc(74dvh - 70px); overflow:auto; overscroll-behavior:contain; padding:9px 15px 14px; display:grid; gap:5px; }
+.birth-year-options button { border:1px solid #dbdfd6; background:#fff; color:#213d34; }
+.birth-year-options button:focus-visible,.birth-year-options button[aria-pressed="true"] { outline:2px solid #23634f; outline-offset:-2px; background:#e5f1e9; }
+
+.annual-card { position:relative; isolation:isolate; overflow:hidden; }
+.annual-card .reading-label { min-height:42px; padding-right:66px; align-content:start; }
+.reading-art { position:absolute; right:13px; top:11px; width:62px; height:46px; z-index:-1; overflow:hidden; }
+.reading-art-personal::before {
+  content:''; position:absolute; width:60px; height:33px; left:0; bottom:0; background:#91b7a2;
+  clip-path:polygon(0 100%,30% 33%,43% 56%,65% 0,100% 100%);
+}
+.reading-art-personal::after {
+  content:''; position:absolute; right:2px; top:0; width:16px; height:16px; border-radius:50%; background:#b0c7a0;
+}
+.reading-art-personal i { position:absolute; z-index:1; bottom:-11px; left:15px; width:35px; height:28px; border:2px solid #eff8ee; border-radius:50%; transform:rotate(-29deg); }
+.reading-art-social::before {
+  content:''; position:absolute; top:0; left:20px; width:24px; height:24px; border-radius:50%; background:#d5aa61;
+}
+.reading-art-social i,.reading-art-social b {
+  position:absolute; bottom:0; left:-6px; width:52px; height:21px; border-top:2px solid #b89054; border-radius:50%; transform:rotate(-8deg);
+}
+.reading-art-social b { left:25px; bottom:-6px; transform:rotate(12deg); }
+.stage-indicator { display:grid; gap:5px; margin-top:12px; color:#264e40; }
+.stage-indicator strong { font-size:13px; }
+.stage-track { display:grid; grid-template-columns:repeat(9, minmax(0,1fr)); gap:4px; max-width:210px; }
+.stage-track span { min-height:6px; border-radius:6px; background:#c7dacc; }
+.stage-track .selected { background:#1e5c49; outline:1px solid #1e5c49; outline-offset:1px; }
+
+@media (max-width:720px) {
+  .topbar .top-inner { width:100%; padding:8px 12px 10px; gap:6px; }
+  .topbar .site-nav { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; overflow:visible; padding:1px 0 0; }
+  .topbar .site-nav .nav-item {
+    display:flex; justify-content:center; align-items:center; min-height:40px;
+    padding:4px 2px; margin:0; text-align:center; color:#fff4dd; background:#3a352e;
+    border:1px solid #63594b; border-radius:6px; font:700 clamp(12px,3.65vw,14px)/1.25 system-ui,sans-serif;
+  }
+  .topbar .site-nav .nav-item[aria-current="page"] { background:#f1e1bf; color:#35291b; border-color:#f1e1bf; }
+}
