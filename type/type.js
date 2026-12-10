@@ -2,6 +2,9 @@
 
 const $ = id => document.getElementById(id);
 const STAR_LOOKUP={"1":["2/6","9/4","8/3","7/2","6/1","5/9","4/8","3/7","2/6"],"2":["3/6","7/1","1/4","9/3","8/2","7/1","6/9","5/8","4/7"],"3":["5/7","4/6","2/4","2/4","1/3","9/2","8/1","7/9","6/8"],"4":["7/8","6/7","5/6","5/6","3/4","2/3","1/2","9/1","8/9"],"5":["9/9","8/8","7/7","6/6","※","4/4","3/3","2/2","1/1"],"6":["2/1","1/9","9/8","8/7","7/6","1/9","5/4","4/3","3/2"],"7":["4/2","3/1","2/9","1/8","9/7","8/6","6/4","6/4","5/3"],"8":["6/3","5/2","4/1","3/9","2/8","1/7","9/6","9/6","7/4"],"9":["8/4","7/3","6/2","5/1","4/9","3/8","2/7","1/6","8/4"]};
+// 総合鑑定の同会・傾斜の値と一致する、同数の鑑定用月命星。
+const SAME_STAR_MONTHLY = {1:9, 2:6, 3:4, 4:3, 6:2, 7:8, 8:7, 9:1};
+const FIVE_FIVE_MONTHLY = {male:7, female:6};
 // 本命と月命の行動傾向は解釈DB 04、同会と傾斜は解釈DB 05 の講座資料を要約。
 const stars = [
   null,
@@ -60,30 +63,24 @@ const drafts = new Map();
 
 function buildProfile(chart, choice) {
   const sameStar = chart.n === chart.m;
-  const isFiveFive = chart.n === 5 && chart.m === 5;
-  const matching = isFiveFive
-    ? {male:'3/7', female:'4/6'}[choice]
-    : STAR_LOOKUP[chart.n][chart.m - 1];
-  const [douka, inclination] = matching.split('/').map(Number);
+  const isFiveFive = sameStar && chart.n === 5;
+  const monthlyNumber = !sameStar ? chart.m
+    : isFiveFive ? FIVE_FIVE_MONTHLY[choice]
+    : SAME_STAR_MONTHLY[chart.n];
+  const [douka, inclination] = STAR_LOOKUP[chart.n][monthlyNumber - 1].split('/').map(Number);
   return {
     main: stars[chart.n],
-    monthly: stars[chart.m],
+    monthly: stars[monthlyNumber],
+    originalMonthly: stars[chart.m],
     douka: stars[douka],
     inclination: stars[inclination],
-    pair: sameStar ? null : pairReadings[chart.n * 10 + chart.m],
-    sameStar,
-    isFiveFive
+    pair: pairReadings[chart.n * 10 + monthlyNumber]
   };
 }
 
 function typeText(result) {
-  const {main, monthly, pair} = result;
-  return {
-    title: pair?.[0] ?? '「'+main.name+'」の持ち味が濃く出るタイプ',
-    intro: pair?.[1] ?? main.nature+' 本命と月命が同じため、講座ではこの星の資質が強く表れると読みます。',
-    strength: pair?.[2] ?? result.douka.confidence,
-    adjustment: pair?.[3] ?? monthly.mind+' 迷ったときは、自分らしさを感じる行動から始めてみましょう。'
-  };
+  const [title, intro, strength, adjustment] = result.pair;
+  return {title, intro, strength, adjustment};
 }
 
 function draftText(result, selectedTheme) {
@@ -103,7 +100,7 @@ function draftText(result, selectedTheme) {
 }
 
 function syncPrompt() {
-  const {main, monthly, douka, inclination, sameStar} = profile;
+  const {main, monthly, originalMonthly, douka, inclination} = profile;
   const memo = $('consultation').value.trim();
   const selected = themes[theme];
   const lines = [
@@ -118,7 +115,9 @@ function syncPrompt() {
     '同会星：'+(douka?.name ?? '要確認'),
     '傾斜：'+(inclination?.name ?? '要確認')
   ];
-  if (sameStar) lines.push('講座の同数の読み：本命・月命は生来の星のまま記載し、同会・傾斜には同数用の早見表を適用。');
+  if (monthly !== originalMonthly) {
+    lines.push('月命星の読み替え前：'+originalMonthly.name+'。鑑定には読み替え後の'+monthly.name+'を使用。');
+  }
   lines.push('', '【アプリの読み解き】');
   [main, monthly, douka, inclination].forEach((star, index) => {
     if (star) lines.push(starLabels[index][0]+'：'+star[starLabels[index][2]]);
@@ -154,15 +153,17 @@ function renderDraft() {
 function renderProfile() {
   const choice = $('five-five-choice').value;
   profile = buildProfile(birthChart, choice);
-  const {main, monthly, douka, inclination, sameStar, isFiveFive} = profile;
+  const {main, monthly, originalMonthly, douka, inclination} = profile;
   const {title, intro, strength, adjustment} = typeText(profile);
   $('type-title').textContent = title;
   $('type-intro').textContent = intro;
   const four = [main, monthly, douka, inclination];
   $('star-cards').innerHTML = four.map((star,index) => {
     const [label, role, key] = starLabels[index];
+    const original = index === 1 && monthly !== originalMonthly
+      ? '<small class="star-original">読み替え前 '+originalMonthly.name+'</small>' : '';
     return '<article class="star-card" data-element="'+star.element+'"><span class="star-motif" aria-hidden="true"></span>'+
-      '<div><p class="star-role">'+label+' <strong>'+role+'</strong></p><h3>'+star.name+'</h3></div>'+
+      '<div><p class="star-role">'+label+' <strong>'+role+'</strong></p><h3>'+star.name+'</h3>'+original+'</div>'+
       '<p class="star-description">'+star[key]+'</p></article>';
   }).join('');
   const hasBoundary = birthChart.border && birthChart.approx;
@@ -170,7 +171,7 @@ function renderProfile() {
     ? '節入り日のため、出生時刻を12:00として仮計算しています。時刻によって結果が変わる場合があります。'
     : '';
   $('result-caution').hidden = !hasBoundary;
-  $('deep-talent').textContent = profile.pair ? strength : monthly.mind+' '+strength;
+  $('deep-talent').textContent = strength;
   $('deep-confidence').textContent = douka.confidence+' '+confidenceExamples[stars.indexOf(douka)];
   $('deep-recognition').textContent = inclination.recognition+' '+recognitionExamples[stars.indexOf(inclination)];
   $('deep-adjustment').textContent = adjustment;
@@ -183,10 +184,8 @@ function renderProfile() {
   const boundary = birthChart.b.replace('T',' ');
   $('calculation-note').textContent =
     '節入りに従い、生まれ年から本命星、生まれ月から月命星を求めます。直前の節入りは'+boundary+'（日本時間）です。'+
-    '同会・傾斜には講座資料の早見表を使用しています。'+
-    (sameStar ? '本命・月命ともに表示の星を使い、同会・傾斜には同数専用の欄を使っています。鑑定文は同数用の読みとして、星ごとの解釈を組み合わせています。' :
-      '本命と月命の組み合わせの鑑定文は、講座の72パターンをもとにまとめたものです。')+
-    (isFiveFive ? '五黄土星同士の同会・傾斜には、選んだ性別区分を使っています。' : '');
+    (monthly !== originalMonthly ? '月命星は'+originalMonthly.name+'から'+monthly.name+'へ読み替えています。' : '')+
+    '表示された本命星・月命星で講座の早見表を引き、同会・傾斜と組み合わせの鑑定文を選んでいます。';
   $('to-biorhythm').href = '/biorhythm/?star='+birthChart.n;
   renderDraft();
 }

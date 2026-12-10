@@ -144,3 +144,5 @@ textarea { resize: vertical; font-weight: 400 }
 .ai-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
 .ai-links a { display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
 .ai-links a:hover { background:#eaf3ed; }
+
+.star-original { display:block; margin-top:3px; color:#545047; font-size:13px; }
